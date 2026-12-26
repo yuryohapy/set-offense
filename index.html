@@ -35,6 +35,10 @@ h1{margin:0;font-weight:700;line-height:1.15}
 .band{background:var(--am)}
 #home .band .wrap{padding-block:32px 22px;display:grid;gap:18px}
 #home h1{font-size:36px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#addBtn{display:flex;align-items:center;gap:8px;height:46px;padding:0 18px;border:0;border-radius:6px;background:var(--ink);color:#fff;font-weight:700}
+#share{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#share button{height:44px;padding:0 16px;border:1px solid #8A8A8A;border-radius:6px;background:#fff;font-weight:600}
 .search{display:flex;align-items:center;gap:10px;height:50px;padding-left:14px;background:#fff;border:2px solid var(--ink);border-radius:6px;max-width:560px}
 .search:focus-within{outline:3px solid var(--deep);outline-offset:2px}
 .search input{flex:1;height:100%;border:0;outline:0;background:none;font-size:17px;-webkit-appearance:none;appearance:none}
@@ -56,7 +60,7 @@ h1{margin:0;font-weight:700;line-height:1.15}
 </style>
 <main id="home">
 <div class="band"><div class="wrap">
-<h1>Set Offense</h1>
+<div class="hd"><h1>Set Offense</h1><button id="addBtn" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>追加</button></div>
 <div class="search">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
 <input id="q" type="search" aria-label="名前で検索" placeholder="名前で検索" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
@@ -69,7 +73,7 @@ h1{margin:0;font-weight:700;line-height:1.15}
 <p id="foundCount" class="count" aria-live="polite"></p>
 <div class="grid" id="foundGrid"></div>
 </div>
-<div id="homeFoot"><button class="eog" type="button">EOG（試合終盤）だけ表示</button><p id="ready" role="status"></p></div>
+<div id="homeFoot"><button class="eog" type="button">EOG（試合終盤）だけ表示</button><p id="ready" role="status"></p><div id="share"><button id="loginBtn" type="button">ログイン</button><button id="syncBtn" type="button">今すぐ更新</button><button id="logoutBtn" type="button">ログアウト</button></div></div>
 </div>
 </main>
 
@@ -126,6 +130,7 @@ figcaption{text-align:center;font-size:18px;font-weight:600;margin-bottom:4px}
 <div class="band"><div class="wrap bar">
 <button class="back" id="setBack" type="button" aria-label="一覧へ戻る"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-8 8 8 8"/></svg></button>
 <h1 id="setName"></h1>
+<button class="back" id="editBtn" type="button" aria-label="名前や分類を直す" style="margin:0"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
 </div></div>
 <div class="wrap"><div id="frames"></div></div>
 <div id="nav"><div class="wrap"><button id="prev" type="button">前のセット</button><button id="next" type="button">次のセット</button></div></div>
@@ -138,14 +143,74 @@ figcaption{text-align:center;font-size:18px;font-weight:600;margin-bottom:4px}
 #setup input{position:absolute;opacity:0;width:1px;height:1px}
 #ready{margin:14px 0 0;color:var(--grey);font-size:15px}
 </style>
+<style>
+#login{padding-block:28px 48px;max-width:480px;margin-inline:auto}
+#login h2{font-size:24px;line-height:1.3;margin:0 0 10px}
+.fld{display:block;margin-top:18px;font-weight:600}
+.fld input{display:block;width:100%;height:50px;margin-top:6px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;background:#fff;font-size:17px;font-weight:500}
+.fld input::placeholder{color:#6B6475}
+.go{width:100%;height:56px;margin-top:24px;border:0;border-radius:6px;background:var(--deep);color:#fff;font-weight:700;font-size:18px}
+.go:disabled{opacity:.55;cursor:default}
+.txt{min-height:44px;padding:0;border:0;background:none;color:var(--deep);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px}
+.note{margin:14px 0 0;min-height:24px}
+#edit .bar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px}
+#edit h1{font-size:26px;text-align:center}
+#form{max-width:640px;margin-inline:auto;padding-block:20px 60px}
+#form fieldset{margin:22px 0 0;padding:0;border:0}
+#form legend{padding:0;font-weight:600;margin-bottom:8px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+#photoLab{display:grid;place-items:center;min-height:60px;border-radius:6px;background:var(--am);font-weight:700;font-size:18px;cursor:pointer}
+#photoLab:focus-within{outline:3px solid var(--deep);outline-offset:2px}
+#photo{position:absolute;opacity:0;width:1px;height:1px}
+#shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin-top:14px}
+#shots:empty{display:none}
+#shots img{display:block;width:100%;border:1px solid var(--line)}
+#shots div div{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+#shots button{min-width:44px;height:44px;border:0;background:none;font-weight:600;color:var(--deep)}
+#shots button:disabled{color:#A9A3B3}
+#delBtn{margin-top:26px;color:#A3202E}
+@media(min-width:600px){#shots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<main id="login" class="wrap" hidden>
+<h2>ログイン</h2>
+<p>Firebaseで作ったメールアドレスとパスワードを入れてください。最初の1回だけで、次からは入れなくて大丈夫です。</p>
+<form id="loginForm">
+<label class="fld">メールアドレス<input id="mail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label class="fld">パスワード<input id="pass" type="password" autocomplete="current-password" required></label>
+<button class="go" id="loginGo">ログイン</button>
+</form>
+<div class="links"><button class="txt" id="resetBtn" type="button">パスワードを忘れた</button><button class="txt" id="loginBack" type="button">戻る</button></div>
+<p class="note" id="loginMsg" role="status"></p>
+</main>
+
+<main id="edit" hidden>
+<div class="band"><div class="wrap bar">
+<button class="back" id="editBack" type="button" aria-label="保存せずに戻る"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-8 8 8 8"/></svg></button>
+<h1 id="editTitle"></h1></div></div>
+<form id="form" class="wrap" novalidate>
+<label id="photoLab">写真を選ぶ<input id="photo" type="file" accept="image/*" multiple></label>
+<div id="shots"></div>
+<label class="fld">名前<input id="fName" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="例：Horns Flare"></label>
+<fieldset><legend>Situation</legend><div class="pick" id="fSit"></div></fieldset>
+<fieldset id="fFormBox"><legend>Formation</legend><div class="pick" id="fForm"></div></fieldset>
+<fieldset><legend>Action（いくつでも。なくてもよい）</legend><div class="pick" id="fAct"></div></fieldset>
+<fieldset id="fEogBox"><legend>試合終盤用</legend><div class="pick" id="fEog"></div></fieldset>
+<button class="go" id="saveBtn">保存</button>
+<p class="note" id="editMsg" role="status"></p>
+<button class="txt" id="delBtn" type="button">このセットを削除</button>
+</form>
+</main>
+
 <main id="setup" class="wrap" hidden>
 <h2>図のデータを入れてください</h2>
-<p>「set-offense-data.json」を選ぶと、この端末に保存されます。最初の1回だけで、次からはネットなしで開けます。</p>
+<p>共有の保存場所はまだ空です。「set-offense-data.json」を選ぶと保存場所へ送られ、ほかの端末ではログインするだけで見られるようになります。</p>
 <label>データを選ぶ<input id="file" type="file" accept=".json,application/json"></label>
 <p id="setupMsg" role="status"></p>
 </main>
 <p id="msg" class="wrap" role="status" hidden></p>
 
+<script src="cloud.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -164,10 +229,10 @@ const KANA={blob:'bob エンドライン',slob:'sob サイドライン',horns:'�
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/[-‐–\/()+,・.]/g,' ').replace(/\s+/g,' ').trim();
 
 let sets=[],byId={},ctx=[],view='home';
-const st={eog:false,q:'',form:{},act:{}},scroll={},thumb={},full={},want={};
+const st={eog:false,q:'',form:{},act:{}},scroll={},thumb={},full={},want={},meta=new Map();
 try{const o=JSON.parse(sessionStorage.getItem('so')||'{}');st.eog=!!o.eog;st.q=o.q||'';Object.assign(st.form,o.form);Object.assign(st.act,o.act)}catch(e){}
 const keep=()=>{try{sessionStorage.setItem('so',JSON.stringify(st))}catch(e){}};
-const url=b64=>{const s=atob(b64),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:'image/webp'}))};
+const url=b64=>{const s=atob(b64),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:b64.startsWith('/9j/')?'image/jpeg':'image/webp'}))};
 const pool=()=>sets.filter(s=>!st.eog||s.e);
 const sit=k=>SITS.find(s=>s[0]===k);
 
@@ -209,38 +274,173 @@ function drawSet(id){
   box.replaceChildren(...s.r.map((_,k)=>{const f=document.createElement('figure');if(n>1){const c=document.createElement('figcaption');c.textContent=(k+1)+'/'+n;f.append(c)}const i=img(s,k,s.n+' '+(k+1)+'コマ目');i.dataset.big=1;paint(i);f.append(i);return f}));
   const at=ctx.indexOf(id);$('prev').disabled=at<=0;$('next').disabled=at>=ctx.length-1;
   $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-  sit(s.s)[4].forEach(load);
+  load(id);
 }
 let from='home';
 function step(d){const id=+view.slice(4),n=ctx[ctx.indexOf(id)+d];if(n!=null&&view.startsWith('set-')){history.replaceState(null,'','#set-'+n);route()}}
 function route(){
-  let h=location.hash.slice(1);const m=/^set-(\d+)$/.exec(h);
-  if(!(m&&byId[m[1]])&&!sit(h))h='home';
-  if(view!==h&&!view.startsWith('set-'))scroll[view]=lastY;
-  const wasSet=view.startsWith('set-');
-  if(h.startsWith('set-')&&!wasSet)from=view;
+  let h=location.hash.slice(1);const m=/^set-(\d+)$/.exec(h),ed=/^edit-(\d+)$/.exec(h);
+  if(!sets.length&&h!=='add'){if(view==='login')return;h='home'}
+  if(!(m&&byId[m[1]])&&!(ed&&byId[ed[1]])&&h!=='add'&&h!=='login'&&!sit(h))h='home';
+  const form=h==='add'||h==='login'||!!ed;
+  if(view!==h&&!/^(set|edit)-/.test(view))scroll[view]=lastY;
+  const wasSet=/^(set|edit)-/.test(view);
+  if(h.startsWith('set-')&&!wasSet)from=view==='add'||view==='login'?'home':view;
   view=h;
-  $('home').hidden=h!=='home';$('list').hidden=!sit(h);$('set').hidden=!h.startsWith('set-');
-  if(h==='home')drawHome();else if(sit(h))drawList(h);else drawSet(+m[1]);
-  document.title=h==='home'?'Set Offense':(m?byId[m[1]].n:sit(h)[1])+' | Set Offense';
+  $('setup').hidden=true;$('login').hidden=h!=='login';$('edit').hidden=!(h==='add'||ed);$('home').hidden=h!=='home';$('list').hidden=!sit(h);$('set').hidden=!h.startsWith('set-');
+  if(h==='home')drawHome();else if(h==='login'){$('loginMsg').textContent='';$('loginBack').hidden=!sets.length}else if(h==='add'||ed)drawEdit(ed?+ed[1]:0);else if(sit(h))drawList(h);else drawSet(+m[1]);
+  document.title=h==='home'||form?'Set Offense':(m?byId[m[1]].n:sit(h)[1])+' | Set Offense';
   scrollTo(0,h.startsWith('set-')||(!wasSet&&h!=='home')?0:scroll[h]||0);lastY=scrollY;
 }
 let lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
 
+// ---- 端末の中の保存（m:名前と分類と小さい図 / i:図の本体 / k:受け取りの続き） ----
 const NAMES=['sets','thumbs','half-court-1','half-court-2','bob','sob','transition','zone'];
-const db=()=>new Promise((y,n)=>{const q=indexedDB.open('set-offense',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)});
-async function get(f){const d=await db();try{return await new Promise((y,n)=>{const q=d.transaction('d').objectStore('d').get(f);q.onsuccess=()=>q.result?y(q.result):n('empty');q.onerror=()=>n(q.error)})}finally{d.close()}}
-async function save(o){const d=await db();try{await new Promise((y,n)=>{const t=d.transaction('d','readwrite');for(const k of NAMES)t.objectStore('d').put(o[k],k);t.oncomplete=y;t.onerror=t.onabort=()=>n(t.error)})}finally{d.close()}}
-function setup(){$('home').hidden=true;$('setup').hidden=false}
+let dbp;
+const db=()=>dbp??=new Promise((y,n)=>{const q=indexedDB.open('set-offense',2);q.onupgradeneeded=()=>{const d=q.result,has=x=>d.objectStoreNames.contains(x);if(!has('d'))d.createObjectStore('d');if(!has('m'))d.createObjectStore('m',{keyPath:'id'});if(!has('i'))d.createObjectStore('i');if(!has('k'))d.createObjectStore('k')};q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();q.result.onclose=()=>{dbp=null};y(q.result)};q.onerror=()=>{dbp=null;n(q.error)}});
+async function tx(names,mode,fn){const d=await db();return new Promise((y,n)=>{const t=d.transaction(names,mode),q=fn(...names.map(x=>t.objectStore(x)));t.oncomplete=()=>y(q&&q.result);t.onerror=t.onabort=()=>n(t.error)})}
+const pics=id=>tx(['i'],'readonly',i=>i.get(id));
+// 配布したデータのファイルを、1セットずつの形に直す
+function convert(o){const th=new Map(o.thumbs.map(x=>[x.id,x.i])),im=new Map();for(const n of NAMES.slice(2))for(const x of o[n])im.set(x.id,x.i);
+  return o.sets.map((s,k)=>[{id:s.id,n:s.n,s:s.s,f:s.f||'',a:s.a||[],e:s.e?1:0,w:s.w?1:0,b:s.b?1:0,r:s.r,o:k,t:th.get(s.id)||'',m:0,p:1,x:0},im.get(s.id)||[]])}
+const putAll=l=>tx(['m','i','d'],'readwrite',(m,i,d)=>{for(const [s,p] of l){m.put(s);i.put(p,s.id)}d.clear()});
+async function migrate(){const v=await Promise.all(NAMES.map(k=>tx(['d'],'readonly',d=>d.get(k))));if(v.every(Array.isArray))await putAll(convert(Object.fromEntries(NAMES.map((k,j)=>[k,v[j]]))))}
+async function readAll(){const l=await tx(['m'],'readonly',m=>m.getAll());meta.clear();for(const s of l)meta.set(s.id,s);index()}
+const thumbOf={};
+function index(){
+  sets=[...meta.values()].filter(s=>!s.x&&sit(s.s)).sort((a,b)=>a.o-b.o);byId={};
+  for(const s of sets){byId[s.id]=s;
+    if(thumbOf[s.id]!==s.t){if(thumb[s.id])URL.revokeObjectURL(thumb[s.id]);thumbOf[s.id]=s.t;thumb[s.id]=s.t&&url(s.t)}
+    const en=norm([s.n,s.f,...s.a,s.w?'wnba':'',s.e?'eog eoq 終盤':'',s.b?'blob':''].join(' '));s.h=' '+en+' '+norm([sit(s.s)[1],sit(s.s)[3],...en.split(' ').map(w=>KANA[w]||'')].join(' '))+' '+norm(s.n).replace(/ /g,'')+' '+s.f.replace(/\W/g,'').toLowerCase()}
+}
+function forget(id){(full[id]||[]).forEach(URL.revokeObjectURL);delete full[id];delete want[id]}
+function load(id){return want[id]??=pics(id).then(p=>{if(!p)throw 0;full[id]=p.map(url);repaint();$('msg').hidden=true}).catch(()=>{delete want[id];if(view==='set-'+id)fail('図を読み込めませんでした。アプリを閉じて、開き直してください。')})}
+function fail(t){$('msg').textContent=t;$('msg').hidden=false}
+const strip=({h,...s})=>s;
+async function put(s,p){await tx(['m','i'],'readwrite',(m,i)=>{m.put(strip(s));if(s.x)i.delete(s.id);else if(p)i.put(p,s.id)});meta.set(s.id,s);if(p||s.x)forget(s.id)}
+const hold=()=>{try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch(e){}};
+
+// ---- 全端末での共有 ----
+let user=null,known=false,busy=null,again=false;
+const pend=()=>[...meta.values()].filter(s=>s.p);
+function say(t){$('ready').textContent=t}
+function state(t){
+  $('loginBtn').hidden=!known||!!user;$('syncBtn').hidden=$('logoutBtn').hidden=!user;$('syncBtn').disabled=!!busy;
+  const n=pend().length;
+  say(t||(!known?'':!user?'この端末だけに保存しています。ログインすると、全端末で共有できます。':!meta.size?'':n?n+'セットは、ネットにつながった時に共有します。':'全端末で共有済み。ネットなしでも使えます。'));
+}
+function redraw(ids){
+  if(!sets.length||view==='add'||view==='login'||view.startsWith('edit-'))return;
+  if($('home').hidden&&$('list').hidden&&$('set').hidden)return route();
+  if(view==='home')drawHome();else if(sit(view))drawList(view);
+  else{const id=+view.slice(4);if(!byId[id])location.hash='home';else if(!ids||ids.has(id))drawSet(id)}
+}
+async function pull(){
+  let cur=await tx(['k'],'readonly',k=>k.get('cur')),got=0;
+  for(;;){
+    const l=await cloud.since(cur,20),ids=new Set();
+    for(const {o,cur:c} of l){
+      const {i,...s}=o,mine=meta.get(s.id);
+      if(!(mine&&mine.p&&mine.m>s.m)&&!(mine&&!mine.p&&mine.m===s.m&&mine.o===s.o&&!mine.x===!s.x)){await put({...s,p:0},s.x?null:i);ids.add(s.id)}
+      cur=c;got++}
+    if(l.length)await tx(['k'],'readwrite',k=>{k.put(cur,'cur')});
+    if(ids.size){index();$('msg').hidden=true;state('受け取っています… '+sets.length+'セット');redraw(ids)}
+    if(l.length<20)return !!cur;
+  }
+}
+async function push(){
+  const l=pend(),all=l.length;let done=0;
+  const one=async()=>{for(let s;s=l.shift();){
+    const at=s.m,i=s.x?[]:await pics(s.id);if(!i)throw new Error('no-pics');
+    await cloud.put(s.id,{id:s.id,n:s.n,s:s.s,f:s.f,a:s.a,e:s.e,w:s.w,b:s.b,r:s.r,o:s.o,t:s.x?'':s.t,m:s.m,x:s.x,i});
+    const now=meta.get(s.id);if(now.m===at)await put({...now,p:0});
+    state('送っています… '+(++done)+'/'+all+'。終わるまで閉じないでください。')}};
+  const r=await Promise.allSettled([one(),one(),one()]);const bad=r.find(x=>x.status==='rejected');if(bad)throw bad.reason;
+  if(all){index()}
+}
+function why(e){const c=String(e&&e.code||'');
+  if(c.includes('permission-denied'))return '保存場所を開けませんでした。Firestoreの「ルール」のUIDが、自分のものと同じか確認してください。';
+  if(c.includes('resource-exhausted'))return '今日の無料枠を使い切りました。明日もう一度「今すぐ更新」を押してください。';
+  if(c.includes('unauthenticated'))return 'ログインが切れました。ログアウトして、もう一度ログインしてください。';
+  if(!navigator.onLine||c.includes('unavailable')||c.includes('network')||e instanceof TypeError)return 'ネットにつながらないため、共有はまだです。この端末の図はそのまま見られます。';
+  return '共有できませんでした。「今すぐ更新」を押してください。（'+(c||e&&e.message||e)+'）'}
+function sync(){
+  if(!user)return state();
+  if(busy){again=true;return busy}
+  busy=(async()=>{let t='';await 0;
+    try{state('更新を確認しています…');
+      if(!navigator.onLine)throw {code:'network'};
+      const any=await pull();
+      if(!any&&!meta.size){if(view!=='add')setup()}
+      else await push();
+    }catch(e){console.warn(e);t=why(e);if(!sets.length)fail(t)}
+    busy=null;state(t);
+    if(again){again=false;sync()}
+  })();return busy}
+function only(id){for(const m of document.querySelectorAll('main'))m.hidden=m.id!==id}
+function setup(){only('setup');$('msg').hidden=true}
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;const m=$('setupMsg');m.textContent='保存しています…';
-  let o;try{o=JSON.parse(await f.text())}catch(x){}
-  if(!o||o.app!=='set-offense'||!NAMES.every(k=>Array.isArray(o[k])&&o[k].length)){m.textContent='このファイルは使えません。「set-offense-data.json」を選んでください。';e.target.value='';return}
-  try{await save(o)}catch(x){m.textContent='保存できませんでした。端末の空き容量を確認して、もう一度選んでください。';e.target.value='';return}
-  try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(x){}
-  location.reload()};
-function load(f){return want[f]??=get(f).then(d=>{d.forEach(x=>full[x.id]=x.i.map(url));repaint();$('msg').hidden=true}).catch(()=>{want[f]=null;if(view.startsWith('set-'))fail('図を読み込めませんでした。アプリを閉じて、開き直してください。')})}
-function fail(t){$('msg').textContent=t;$('msg').hidden=false}
+  let o;try{o=JSON.parse(await f.text())}catch(x){}e.target.value='';
+  if(!o||o.app!=='set-offense'||!NAMES.every(k=>Array.isArray(o[k])&&o[k].length)){m.textContent='このファイルは使えません。「set-offense-data.json」を選んでください。';return}
+  try{await putAll(convert(o));await readAll()}catch(x){m.textContent='保存できませんでした。端末の空き容量を確認して、もう一度選んでください。';return}
+  hold();m.textContent='';location.hash='home';route();sync()};
+$('loginForm').onsubmit=async e=>{e.preventDefault();const m=$('loginMsg');$('loginGo').disabled=true;m.textContent='確認しています…';
+  try{await cloud.login($('mail').value.trim(),$('pass').value);$('pass').value='';m.textContent='';hold();if(sets.length){location.hash='home'}}
+  catch(x){const c=String(x.code||'');m.textContent=/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/.test(c)?'メールアドレスかパスワードが違います。':/network/.test(c)?'ネットにつながっていません。つながってから、もう一度押してください。':/too-many/.test(c)?'失敗が続いたため、少しの間ログインできません。数分待ってください。':'ログインできませんでした。（'+(c||x.message)+'）'}
+  $('loginGo').disabled=false};
+$('resetBtn').onclick=async()=>{const a=$('mail').value.trim(),m=$('loginMsg');if(!a){m.textContent='先にメールアドレスを入れてください。';return}
+  try{await cloud.reset(a);m.textContent='登録があれば、パスワードを決め直すメールが届きます。'}catch(x){m.textContent='メールを送れませんでした。アドレスとネットの接続を確認してください。'}};
+$('loginBtn').onclick=()=>{location.hash='login'};$('loginBack').onclick=()=>{location.hash='home'};
+$('syncBtn').onclick=()=>sync();
+$('logoutBtn').onclick=()=>{if(confirm('ログアウトしますか？ この端末の図は残りますが、共有は止まります。'))cloud.logout()};
+
+// ---- 追加と修正 ----
+let E=null;
+const chip=(box,items,on,tap)=>box.replaceChildren(...items.map(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',on(k));b.onclick=()=>{tap(k);drawPick();[...box.children].find(x=>x.textContent===l)?.focus({preventScroll:true})};return b}));
+function drawPick(){
+  chip($('fSit'),SITS.map(s=>[s[0],s[1]]),k=>E.s===k,k=>E.s=k);
+  $('fFormBox').hidden=E.s!=='half-court';chip($('fForm'),FORMS.map(f=>[f,f]),k=>E.f===k,k=>E.f=k);
+  chip($('fAct'),ACTS.map(a=>[a,a]),k=>E.a.includes(k),k=>E.a=E.a.includes(k)?E.a.filter(x=>x!==k):[...E.a,k]);
+  $('fEogBox').hidden=!E.s||E.s==='zone'||E.s==='transition';chip($('fEog'),[['e','EOG']],()=>!!E.e,()=>E.e=E.e?0:1);
+}
+function drawShots(){$('shots').replaceChildren(...E.shots.map((s,k)=>{const d=document.createElement('div'),i=new Image(),c=document.createElement('div');i.src=s.u;i.alt=(k+1)+'枚目';
+  const mk=(t,l,dis,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',(k+1)+'枚目'+l);b.disabled=dis;b.onclick=()=>{f();E.moved=1;drawShots()};return b};
+  const sw=j=>()=>{[E.shots[k],E.shots[j]]=[E.shots[j],E.shots[k]]};
+  c.append(mk('←','を前へ',!k,sw(k-1)),mk('外す','を外す',false,()=>E.shots.splice(k,1)),mk('→','を後ろへ',k===E.shots.length-1,sw(k+1)));d.append(i,c);return d}))}
+async function drawEdit(id){
+  const s=id&&byId[id],e=E=s?{id,s:s.s,f:s.f,a:[...s.a],e:s.e,shots:[]}:{id:0,s:sit(from)?from:'',f:'',a:[],e:0,shots:[]};
+  $('editTitle').textContent=s?'セットを直す':'セットを追加';$('fName').value=s?s.n:'';$('editMsg').textContent='';$('delBtn').hidden=!s;$('saveBtn').disabled=!!s;drawPick();drawShots();
+  if(s){const p=await pics(id).catch(()=>0);if(E!==e)return;if(!p){$('editMsg').textContent='図を読み込めませんでした。戻って、もう一度開いてください。';return}
+    e.shots=p.map((b,k)=>({b,r:s.r[k],u:url(b)}));$('saveBtn').disabled=false;drawShots()}
+}
+$('photo').onchange=async ev=>{const e=E,fs=[...ev.target.files];ev.target.value='';let bad=0;$('editMsg').textContent='';
+  for(const f of fs){const u=URL.createObjectURL(f),i=new Image();i.src=u;try{await i.decode();if(!i.naturalWidth)throw 0;if(E!==e)return;e.shots.push({img:i,r:+(i.naturalWidth/i.naturalHeight).toFixed(3),u});e.moved=1}catch(x){bad++}}
+  drawShots();if(bad)$('editMsg').textContent=bad+'枚は読み込めない形式でした。JPEGかPNGの写真を選んでください。'};
+function jpeg(i,max,q){const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',q).split(',')[1];c.width=c.height=0;return s}
+function fit(i,room){for(const m of [1800,1500,1200,1000,800])for(const q of [.86,.74,.6]){const s=jpeg(i,m,q);if(s.length<=room)return s}return null}
+$('form').onsubmit=async ev=>{ev.preventDefault();const e=E,m=$('editMsg'),n=$('fName').value.trim();
+  if(!e.shots.length)return m.textContent='写真を1枚以上選んでください。';
+  if(!n){m.textContent='名前を入れてください。';$('fName').focus();return}
+  if(!e.s)return m.textContent='Situationを選んでください。';
+  if(e.s==='half-court'&&!e.f)return m.textContent='Formationを選んでください。迷ったらOtherで大丈夫です。';
+  $('saveBtn').disabled=true;m.textContent='保存しています…';await new Promise(y=>setTimeout(y,30));
+  try{
+    // 1セットの上限は約1MB。写真の見た目は変えず、大きさだけを収める
+    const nw=e.shots.filter(s=>!s.b),room=Math.floor((880000-e.shots.reduce((a,s)=>a+(s.b?s.b.length:0),0))/(nw.length||1));
+    for(const s of nw){const b=fit(s.img,room);if(!b){m.textContent='写真が多すぎます。枚数を減らして、2つのセットに分けてください。';$('saveBtn').disabled=false;return}s.nb=b}
+    const old=e.id&&byId[e.id],now=Date.now(),id=e.id||now*100+Math.floor(Math.random()*100);let t=old&&old.t;
+    if(!old||e.moved){const f=new Image();f.src=e.shots[0].u;await f.decode();t=jpeg(f,480,.72)}
+    const half=e.s==='half-court',eog=e.s!=='zone'&&e.s!=='transition';
+    const s={id,n,s:e.s,f:half?e.f:'',a:ACTS.filter(a=>e.a.includes(a)),e:eog&&e.e?1:0,w:old?old.w:0,b:old&&old.b&&e.s==='zone'?1:0,r:e.shots.map(x=>x.r),o:old?old.o:-now,t,m:now,p:1,x:0};
+    await put(s,!old||e.moved?e.shots.map(x=>x.b||x.nb):null);
+    index();hold();ctx=[];from=e.s;$('saveBtn').disabled=false;history.replaceState(null,'','#set-'+id);route();from=e.s;state();sync();
+  }catch(x){console.warn(x);m.textContent='保存できませんでした。端末の空き容量を確認して、もう一度押してください。';$('saveBtn').disabled=false}};
+$('delBtn').onclick=async()=>{const s=byId[E.id];if(!s||!confirm('「'+s.n+'」を削除しますか？ 全部の端末から消え、元に戻せません。'))return;
+  try{await put({...s,x:1,t:'',r:[],m:Date.now(),p:1});index();history.replaceState(null,'','#'+s.s);route();state();sync()}catch(x){$('editMsg').textContent='削除できませんでした。もう一度押してください。'}};
+$('addBtn').onclick=()=>{location.hash='add'};
+$('editBtn').onclick=()=>{location.hash='edit-'+view.slice(4)};
+$('editBack').onclick=()=>{location.hash=E&&E.id?'set-'+E.id:'home'};
 
 $('q').oninput=e=>{st.q=e.target.value;keep();drawHome()};
 $('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
@@ -253,13 +453,14 @@ addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if(!view.startsWith('set-')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key==='Escape')$('setBack').click()});
 
 (async()=>{
-  try{sets=await get('sets')}catch(e){if(e==='empty')setup();else fail('保存したデータを開けませんでした。アプリを閉じて、開き直してください。');return}
-  for(const s of sets){byId[s.id]=s;const en=norm([s.n,s.f,...s.a,s.w?'wnba':'',s.e?'eog eoq 終盤':'',s.b?'blob':''].join(' '));s.h=' '+en+' '+norm([sit(s.s)[1],sit(s.s)[3],...en.split(' ').map(w=>KANA[w]||'')].join(' '))+' '+norm(s.n).replace(/ /g,'')+' '+s.f.replace(/\W/g,'').toLowerCase()}
-  route();
-  try{(await get('thumbs')).forEach(x=>thumb[x.id]=url(x.i));repaint()}catch(e){fail('図を読み込めませんでした。アプリを閉じて、開き直してください。')}
-  for(const s of SITS)for(const f of s[4])await load(f);
-  if(!('serviceWorker' in navigator))return;
-  await navigator.serviceWorker.ready;$('ready').textContent='この端末に保存済み。ネットなしで使えます。';
+  try{await migrate();await readAll()}catch(e){console.warn(e);fail('保存したデータを開けませんでした。アプリを閉じて、開き直してください。');return}
+  if(sets.length)route();else{only('');fail('準備しています…')}
+  state();
+  cloud.onUser(u=>{user=u;known=true;state();
+    if(u){if(!sets.length){view='home';only('');fail('図を受け取っています…')}sync()}
+    else if(!sets.length){$('msg').hidden=true;only('login');view='login';$('loginBack').hidden=true}});
+  addEventListener('online',()=>sync());
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
