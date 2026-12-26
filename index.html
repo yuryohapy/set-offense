@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Set Offense</title>
+<title>Set Finder</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#B9A3DC">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Set Offense">
+<meta name="apple-mobile-web-app-title" content="Set Finder">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -60,7 +60,7 @@ h1{margin:0;font-weight:700;line-height:1.15}
 </style>
 <main id="home">
 <div class="band"><div class="wrap">
-<div class="hd"><h1>Set Offense</h1><button id="addBtn" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>追加</button></div>
+<div class="hd"><h1>Set Finder</h1><button id="addBtn" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>追加</button></div>
 <div class="search">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
 <input id="q" type="search" aria-label="名前で検索" placeholder="名前で検索" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
@@ -174,7 +174,7 @@ figcaption{text-align:center;font-size:18px;font-weight:600;margin-bottom:4px}
 </style>
 <main id="login" class="wrap" hidden>
 <h2>ログイン</h2>
-<p>Firebaseで作ったメールアドレスとパスワードを入れてください。最初の1回だけで、次からは入れなくて大丈夫です。</p>
+<p>管理者から聞いたメールアドレスとパスワードを入れてください。最初の1回だけで、次からは入れなくて大丈夫です。</p>
 <form id="loginForm">
 <label class="fld">メールアドレス<input id="mail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
 <label class="fld">パスワード<input id="pass" type="password" autocomplete="current-password" required></label>
@@ -282,14 +282,15 @@ function route(){
   let h=location.hash.slice(1);const m=/^set-(\d+)$/.exec(h),ed=/^edit-(\d+)$/.exec(h);
   if(!sets.length&&h!=='add'){if(view==='login')return;h='home'}
   if(!(m&&byId[m[1]])&&!(ed&&byId[ed[1]])&&h!=='add'&&h!=='login'&&!sit(h))h='home';
+  if((h==='add'||ed)&&!admin){h='home'}
   const form=h==='add'||h==='login'||!!ed;
   if(view!==h&&!/^(set|edit)-/.test(view))scroll[view]=lastY;
   const wasSet=/^(set|edit)-/.test(view);
   if(h.startsWith('set-')&&!wasSet)from=view==='add'||view==='login'?'home':view;
   view=h;
-  $('setup').hidden=true;$('login').hidden=h!=='login';$('edit').hidden=!(h==='add'||ed);$('home').hidden=h!=='home';$('list').hidden=!sit(h);$('set').hidden=!h.startsWith('set-');
-  if(h==='home')drawHome();else if(h==='login'){$('loginMsg').textContent='';$('loginBack').hidden=!sets.length}else if(h==='add'||ed)drawEdit(ed?+ed[1]:0);else if(sit(h))drawList(h);else drawSet(+m[1]);
-  document.title=h==='home'||form?'Set Offense':(m?byId[m[1]].n:sit(h)[1])+' | Set Offense';
+  $('setup').hidden=true;$('login').hidden=h!=='login';$('edit').hidden=!(h==='add'||h.startsWith('edit-'));$('home').hidden=h!=='home';$('list').hidden=!sit(h);$('set').hidden=!h.startsWith('set-');
+  if(h==='home')drawHome();else if(h==='login'){$('loginMsg').textContent='';$('loginBack').hidden=!sets.length}else if(h==='add'||h.startsWith('edit-'))drawEdit(ed?+ed[1]:0);else if(sit(h))drawList(h);else drawSet(+m[1]);
+  document.title=h==='home'||form?'Set Finder':(m?byId[m[1]].n:sit(h)[1])+' | Set Finder';
   scrollTo(0,h.startsWith('set-')||(!wasSet&&h!=='home')?0:scroll[h]||0);lastY=scrollY;
 }
 let lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
@@ -321,13 +322,14 @@ async function put(s,p){await tx(['m','i'],'readwrite',(m,i)=>{m.put(strip(s));i
 const hold=()=>{try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch(e){}};
 
 // ---- 全端末での共有 ----
-let user=null,known=false,busy=null,again=false;
+let user=null,known=false,admin=false,busy=null,again=false;
 const pend=()=>[...meta.values()].filter(s=>s.p);
+function role(v){admin=v;$('addBtn').hidden=$('editBtn').hidden=!v}
 function say(t){$('ready').textContent=t}
 function state(t){
   $('loginBtn').hidden=!known||!!user;$('syncBtn').hidden=$('logoutBtn').hidden=!user;$('syncBtn').disabled=!!busy;
-  const n=pend().length;
-  say(t||(!known?'':!user?'この端末だけに保存しています。ログインすると、全端末で共有できます。':!meta.size?'':n?n+'セットは、ネットにつながった時に共有します。':'全端末で共有済み。ネットなしでも使えます。'));
+  const n=admin?pend().length:0;
+  say(t||(!known?'':!user?'ログインすると、最新の図を受け取れます。':!meta.size?'':n?n+'セットは、ネットにつながった時に共有します。':admin?'全端末で共有済み。ネットなしでも使えます。':'最新の図です（見るだけ）。ネットなしでも使えます。'));
 }
 function redraw(ids){
   if(!sets.length||view==='add'||view==='login'||view.startsWith('edit-'))return;
@@ -359,7 +361,7 @@ async function push(){
   if(all){index()}
 }
 function why(e){const c=String(e&&e.code||'');
-  if(c.includes('permission-denied'))return '保存場所を開けませんでした。Firestoreの「ルール」のUIDが、自分のものと同じか確認してください。';
+  if(c.includes('permission-denied'))return '保存場所を開けませんでした。管理者に、Firestoreの「ルール」を確認してもらってください。';
   if(c.includes('resource-exhausted'))return '今日の無料枠を使い切りました。明日もう一度「今すぐ更新」を押してください。';
   if(c.includes('unauthenticated'))return 'ログインが切れました。ログアウトして、もう一度ログインしてください。';
   if(!navigator.onLine||c.includes('unavailable')||c.includes('network')||e instanceof TypeError)return 'ネットにつながらないため、共有はまだです。この端末の図はそのまま見られます。';
@@ -370,9 +372,10 @@ function sync(){
   busy=(async()=>{let t='';await 0;
     try{state('更新を確認しています…');
       if(!navigator.onLine)throw {code:'network'};
-      const any=await pull();
-      if(!any&&!meta.size){if(view!=='add')setup()}
-      else await push();
+      const v=await cloud.admin(),any=await pull();
+      if(v!==admin){role(v);if(!v&&/^(add|edit)/.test(view))location.hash='home'}await tx(['k'],'readwrite',k=>{k.put(user.uid+(v?':admin':''),'role')});
+      if(!any&&!meta.size){if(!v)fail('まだ図がありません。管理者が図を入れると、ここに届きます。');else if(view!=='add')setup()}
+      else if(v)await push();
     }catch(e){console.warn(e);t=why(e);if(!sets.length)fail(t)}
     busy=null;state(t);
     if(again){again=false;sync()}
@@ -393,7 +396,7 @@ $('resetBtn').onclick=async()=>{const a=$('mail').value.trim(),m=$('loginMsg');i
   try{await cloud.reset(a);m.textContent='登録があれば、パスワードを決め直すメールが届きます。'}catch(x){m.textContent='メールを送れませんでした。アドレスとネットの接続を確認してください。'}};
 $('loginBtn').onclick=()=>{location.hash='login'};$('loginBack').onclick=()=>{location.hash='home'};
 $('syncBtn').onclick=()=>sync();
-$('logoutBtn').onclick=()=>{if(confirm('ログアウトしますか？ この端末の図は残りますが、共有は止まります。'))cloud.logout()};
+$('logoutBtn').onclick=()=>{if(confirm('ログアウトしますか？ この端末の図は残りますが、新しい図は届かなくなります。'))cloud.logout()};
 
 // ---- 追加と修正 ----
 let E=null;
@@ -454,9 +457,10 @@ addEventListener('keydown',e=>{if(!view.startsWith('set-')||e.metaKey||e.ctrlKey
 
 (async()=>{
   try{await migrate();await readAll()}catch(e){console.warn(e);fail('保存したデータを開けませんでした。アプリを閉じて、開き直してください。');return}
+  const who=await tx(['k'],'readonly',k=>k.get('role')).catch(()=>'')||'';role(who.endsWith(':admin'));
   if(sets.length)route();else{only('');fail('準備しています…')}
   state();
-  cloud.onUser(u=>{user=u;known=true;state();
+  cloud.onUser(u=>{user=u;known=true;role(!!u&&who===u.uid+':admin'||!!u&&admin&&!who);state();
     if(u){if(!sets.length){view='home';only('');fail('図を受け取っています…')}sync()}
     else if(!sets.length){$('msg').hidden=true;only('login');view='login';$('loginBack').hidden=true}});
   addEventListener('online',()=>sync());
