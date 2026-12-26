@@ -73,7 +73,7 @@ h1{margin:0;font-weight:700;line-height:1.15}
 <p id="foundCount" class="count" aria-live="polite"></p>
 <div class="grid" id="foundGrid"></div>
 </div>
-<div id="homeFoot"><button class="eog" type="button">EOG（試合終盤）だけ表示</button><p id="ready" role="status"></p><div id="share"><button id="loginBtn" type="button">ログイン</button><button id="syncBtn" type="button">今すぐ更新</button><button id="logoutBtn" type="button">ログアウト</button></div></div>
+<div id="homeFoot"><button class="eog" type="button">EOG（試合終盤）だけ表示</button><p id="ready" role="status"></p><div id="share"><button id="loginBtn" type="button">ログイン</button><button id="syncBtn" type="button">今すぐ更新</button><button id="swapBtn" type="button">図をまとめて入れ替え</button><button id="logoutBtn" type="button">ログアウト</button><input id="swap" type="file" accept=".json,application/json" hidden></div></div>
 </div>
 </main>
 
@@ -327,7 +327,7 @@ const pend=()=>[...meta.values()].filter(s=>s.p);
 function role(v){admin=v;$('addBtn').hidden=$('editBtn').hidden=!v}
 function say(t){$('ready').textContent=t}
 function state(t){
-  $('loginBtn').hidden=!known||!!user;$('syncBtn').hidden=$('logoutBtn').hidden=!user;$('syncBtn').disabled=!!busy;
+  $('loginBtn').hidden=!known||!!user;$('syncBtn').hidden=$('logoutBtn').hidden=!user;$('syncBtn').disabled=$('swapBtn').disabled=!!busy;$('swapBtn').hidden=!user||!admin||!sets.length;
   const n=admin?pend().length:0;
   say(t||(!known?'':!user?'ログインすると、最新の図を受け取れます。':!meta.size?'':n?n+'セットは、ネットにつながった時に共有します。':admin?'全端末で共有済み。ネットなしでも使えます。':'最新の図です（見るだけ）。ネットなしでも使えます。'));
 }
@@ -388,6 +388,13 @@ $('file').onchange=async e=>{
   if(!o||o.app!=='set-offense'||!NAMES.every(k=>Array.isArray(o[k])&&o[k].length)){m.textContent='このファイルは使えません。「set-offense-data.json」を選んでください。';return}
   try{await putAll(convert(o));await readAll()}catch(x){m.textContent='保存できませんでした。端末の空き容量を確認して、もう一度選んでください。';return}
   hold();m.textContent='';location.hash='home';route();sync()};
+// 図だけを新しいデータに替える。名前・分類の修正、削除、自分で足したセット、写真を替えたセットはそのまま
+$('swapBtn').onclick=()=>$('swap').click();
+$('swap').onchange=async e=>{const f=e.target.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(x){}e.target.value='';
+  if(!o||o.app!=='set-offense'||!NAMES.every(k=>Array.isArray(o[k])&&o[k].length))return say('このファイルは使えません。「set-finder-data-2.json」を選んでください。');
+  try{const now=Date.now();let n=0;for(const [s,p] of convert(o)){const old=byId[s.id];if(!old||String(old.r)!==String(s.r)||old.t===s.t)continue;await put({...old,t:s.t,m:now,p:1},p);if(!(++n%20))say('入れ替えています… '+n+'セット')}
+    index();drawHome();if(n)sync();else say('入れ替える図はありませんでした。もう新しい図になっています。')}
+  catch(x){console.warn(x);say('入れ替えられませんでした。端末の空き容量を確認して、もう一度選んでください。')}};
 $('loginForm').onsubmit=async e=>{e.preventDefault();const m=$('loginMsg');$('loginGo').disabled=true;m.textContent='確認しています…';
   try{await cloud.login($('mail').value.trim(),$('pass').value);$('pass').value='';m.textContent='';hold();if(sets.length){location.hash='home'}}
   catch(x){const c=String(x.code||'');m.textContent=/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/.test(c)?'メールアドレスかパスワードが違います。':/network/.test(c)?'ネットにつながっていません。つながってから、もう一度押してください。':/too-many/.test(c)?'失敗が続いたため、少しの間ログインできません。数分待ってください。':'ログインできませんでした。（'+(c||x.message)+'）'}
