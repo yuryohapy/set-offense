@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set Offense</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#B9A3DC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Set Offense">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:'Barlow Semi Condensed';font-weight:500;src:url(barlow-500.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;src:url(barlow-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:700;src:url(barlow-700.woff2) format('woff2')}
+:root{color-scheme:light;--am:#B9A3DC;--deep:#6B4FA0;--ink:#241A38;--line:#BDBDBD;--grey:#5A5366}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.4 'Barlow Semi Condensed','Noto Sans JP',system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:20px}
+h1{margin:0;font-weight:700;line-height:1.15}
+.count{font-weight:600;font-size:18px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.band{background:var(--am)}
+#home .band .wrap{padding-block:32px 22px;display:grid;gap:18px}
+#home h1{font-size:36px}
+.search{display:flex;align-items:center;gap:10px;height:50px;padding-left:14px;background:#fff;border:2px solid var(--ink);border-radius:6px;max-width:560px}
+.search:focus-within{outline:3px solid var(--deep);outline-offset:2px}
+.search input{flex:1;height:100%;border:0;outline:0;background:none;font-size:17px;-webkit-appearance:none;appearance:none}
+.search input::-webkit-search-cancel-button{display:none}
+.search input::placeholder{color:#6B6475}
+.search button{width:46px;height:46px;border:0;background:none;display:grid;place-items:center}
+#sits{list-style:none;margin:0;padding:0}
+#sits button{width:100%;display:flex;align-items:center;gap:16px;padding:15px 0;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font-size:28px;font-weight:600}
+#sits span{flex:1}
+#sits b{font-weight:500}
+#sits button:disabled{opacity:.45;cursor:default}
+#sits svg{flex:none;width:82px;height:70px}
+.eog{height:52px;padding:0 26px;border:2px solid var(--deep);border-radius:6px;background:#fff;color:var(--deep);font-weight:700;font-size:17px}
+.eog[aria-pressed=true]{background:var(--deep);color:#fff}
+#homeFoot{padding-block:22px 40px}
+#homeFoot .eog{width:100%}
+@media(min-width:700px){#sits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}#homeFoot .eog{width:auto}}
+@media(hover:hover){#sits button:not(:disabled):hover span{color:var(--deep)}}
+</style>
+<main id="home">
+<div class="band"><div class="wrap">
+<h1>Set Offense</h1>
+<div class="search">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+<input id="q" type="search" aria-label="名前で検索" placeholder="名前で検索" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+<button id="clear" type="button" aria-label="検索を消す" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+</div>
+</div></div>
+<div class="wrap">
+<ul id="sits"></ul>
+<div id="found" hidden>
+<p id="foundCount" class="count" aria-live="polite"></p>
+<div class="grid" id="foundGrid"></div>
+</div>
+<div id="homeFoot"><button class="eog" type="button">EOG（試合終盤）だけ表示</button><p id="ready" role="status"></p></div>
+</div>
+</main>
+
+<style>
+#top{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:4px;min-height:72px}
+.back{width:44px;height:44px;margin-left:-12px;flex:none;border:0;background:none;display:grid;place-items:center}
+#list h1{flex:1;font-size:28px}
+#chips{padding-block:10px 14px;display:grid;gap:8px}
+.lab{font-size:14px;font-weight:600;color:var(--grey);margin-bottom:4px}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding:3px 20px}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;height:44px;padding:0 14px;border:1px solid #8A8A8A;border-radius:6px;background:#fff;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--am);border-color:var(--am)}
+#forms .chip[aria-pressed=true],#eogRow .chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;padding-block:18px 48px}
+.card{display:flex;flex-direction:column;gap:5px;padding:0;border:0;background:none;text-decoration:none;color:inherit;border-radius:4px}
+.card span{min-height:42px;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:17px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
+.pic{width:100%;display:block;background:#F4F1F8}
+.pic.on{background:none}
+@media(min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px 22px}.row{flex-wrap:wrap}}
+@media(max-height:560px){#top{position:static}}
+@media(hover:hover){.card:hover span{color:var(--deep)}}
+</style>
+<main id="list" hidden>
+<div id="top">
+<div class="band"><div class="wrap bar">
+<button class="back" id="listBack" type="button" aria-label="最初の画面へ戻る"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-8 8 8 8"/></svg></button>
+<h1 id="listName"></h1><span class="count" id="listCount" aria-live="polite"></span>
+</div></div>
+<div class="wrap" id="chips">
+<div id="formBox"><div class="lab">Formation</div><div class="row" id="forms"></div></div>
+<div id="actBox"><div class="lab">Action</div><div class="row" id="acts"></div></div>
+</div>
+</div>
+<div class="wrap"><div class="grid" id="listGrid"></div></div>
+</main>
+
+<style>
+#set{padding-bottom:92px}
+#set .band{position:sticky;top:0;z-index:2}
+#set .bar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;padding-block:8px}
+#set h1{font-size:26px;text-align:center;overflow-wrap:anywhere}
+#frames{display:grid;gap:20px;padding-block:16px 24px}
+figure{margin:0}
+figcaption{text-align:center;font-size:18px;font-weight:600;margin-bottom:4px}
+#nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line)}
+#nav .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-block:10px calc(14px + env(safe-area-inset-bottom))}
+#nav button{height:50px;border:2px solid var(--ink);border-radius:6px;background:#fff;font-weight:700;font-size:16px}
+#nav button:disabled{border-color:var(--line);color:#77717F;cursor:default}
+@media(min-width:700px){#frames{grid-template-columns:repeat(var(--c),minmax(0,1fr));max-width:calc(var(--c)*560px);margin-inline:auto}#frames.one{max-width:620px}#nav .wrap{max-width:560px}}
+</style>
+<main id="set" hidden>
+<div class="band"><div class="wrap bar">
+<button class="back" id="setBack" type="button" aria-label="一覧へ戻る"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-8 8 8 8"/></svg></button>
+<h1 id="setName"></h1>
+</div></div>
+<div class="wrap"><div id="frames"></div></div>
+<div id="nav"><div class="wrap"><button id="prev" type="button">前のセット</button><button id="next" type="button">次のセット</button></div></div>
+</main>
+<style>
+#setup{padding-block:28px 48px;max-width:640px;margin-inline:auto}
+#setup h2{font-size:24px;line-height:1.3;margin:0 0 10px}
+#setup label{display:grid;place-items:center;min-height:60px;margin-top:20px;border-radius:6px;background:var(--am);font-weight:700;font-size:18px;cursor:pointer}
+#setup label:focus-within{outline:3px solid var(--deep);outline-offset:2px}
+#setup input{position:absolute;opacity:0;width:1px;height:1px}
+#ready{margin:14px 0 0;color:var(--grey);font-size:15px}
+</style>
+<main id="setup" class="wrap" hidden>
+<h2>図のデータを入れてください</h2>
+<p>「set-offense-data.json」を選ぶと、この端末に保存されます。最初の1回だけで、次からはネットなしで開けます。</p>
+<label>データを選ぶ<input id="file" type="file" accept=".json,application/json"></label>
+<p id="setupMsg" role="status"></p>
+</main>
+<p id="msg" class="wrap" role="status" hidden></p>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const COURT='<path d="M1 1h66v56H1zM26 1v24h16V1M8 1v12a26 26 0 0 0 52 0V1"/>';
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#6B4FA0" stroke="none"/>`;
+const SITS=[
+['half-court','Half Court',dot(34,48),'halfcourt ハーフコート',['half-court-1','half-court-2']],
+['bob','BOB',dot(18,5),'bob blob baseline エンドライン ベースライン エンドスロー',['bob']],
+['sob','SOB',dot(5,40),'sob slob sideline サイドライン サイドスロー',['sob']],
+['transition','Transition','<path d="M14 53V26M34 53V34M54 53V26" stroke="#6B4FA0" stroke-width="2.5"/><path d="M9 28l5-8 5 8zM29 36l5-8 5 8zM49 28l5-8 5 8z" fill="#6B4FA0" stroke="none"/>','トランジション 速攻',['transition']],
+['zone','Zone','<path d="M23 32l6 6m0-6l-6 6M39 32l6 6m0-6l-6 6M13 13l6 6m0-6l-6 6M31 11l6 6m0-6l-6 6M49 13l6 6m0-6l-6 6" stroke="#6B4FA0" stroke-width="2.5"/>','ゾーン',['zone']]];
+const FORMS=['Horns','1-4 High','4 Out','5 Out','Other'];
+const ACTS=['PnR','Spain','DHO / Zoom','Iverson','Zipper','Flex','Elevator','Stagger','Flare','Back Screen','Post','Iso'];
+// 日本語で入力しても見つかるようにする読み
+const KANA={blob:'bob エンドライン',slob:'sob サイドライン',horns:'ホーンズ ホーン',high:'ハイ',out:'アウト',pnr:'ピックアンドロール ピック ピックロール',spain:'スペイン',dho:'ハンドオフ',zoom:'ズーム',iverson:'アイバーソン アイバーソンカット',zipper:'ジッパー',zip:'ジップ ジッパー',flex:'フレックス',elevator:'エレベーター',stagger:'スタッガー スタガー',flare:'フレア',back:'バック',screen:'スクリーン',post:'ポスト',iso:'アイソ アイソレーション',backdoor:'バックドア',backscreen:'バックスクリーン',double:'ダブル',ghost:'ゴースト',rip:'リップ',ram:'ラム',box:'ボックス',line:'ライン',low:'ロー',lob:'ロブ',curl:'カール',twirl:'トゥワール',slip:'スリップ',pop:'ポップ',pistol:'ピストル',empty:'エンプティ',exit:'エグジット',flat:'フラット',down:'ダウン',swing:'スイング',split:'スプリット',hammer:'ハマー',action:'アクション',ball:'ボール',corner:'コーナー',cross:'クロス',cut:'カット',drag:'ドラッグ',flow:'フロー',transition:'トランジション',zone:'ゾーン',ucla:'ユーシーエルエー',uconn:'ユーコン',duke:'デューク',arizona:'アリゾナ',arkansas:'アーカンソー',houston:'ヒューストン',miami:'マイアミ',texas:'テキサス',kansas:'カンザス',memphis:'メンフィス',syracuse:'シラキュース',indiana:'インディアナ',iowa:'アイオワ',auburn:'オーバーン',butler:'バトラー',boston:'ボストン',spurs:'スパーズ',pacers:'ペイサーズ',lakers:'レイカーズ',laker:'レイカー',dallas:'ダラス',brazil:'ブラジル',lithuania:'リトアニア',barcelona:'バルセロナ',aces:'エイセズ エーシズ',sparks:'スパークス',sky:'スカイ',mystics:'ミスティックス',mercury:'マーキュリー',lynx:'リンクス',dream:'ドリーム',liberty:'リバティ',nascar:'ナスカー',winner:'ウィナー',shuffle:'シャッフル',slice:'スライス',snap:'スナップ',overload:'オーバーロード',gap:'ギャップ',push:'プッシュ',reverse:'リバース',reversal:'リバーサル',motion:'モーション',basic:'ベーシック',flip:'フリップ',open:'オープン',scissor:'シザー シザース',chin:'チン',clear:'クリア',exchange:'エクスチェンジ',second:'セカンド',runner:'ランナー',pin:'ピン',through:'スルー',thru:'スルー',triangle:'トライアングル'};
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/[-‐–\/()+,・.]/g,' ').replace(/\s+/g,' ').trim();
+
+let sets=[],byId={},ctx=[],view='home';
+const st={eog:false,q:'',form:{},act:{}},scroll={},thumb={},full={},want={};
+try{const o=JSON.parse(sessionStorage.getItem('so')||'{}');st.eog=!!o.eog;st.q=o.q||'';Object.assign(st.form,o.form);Object.assign(st.act,o.act)}catch(e){}
+const keep=()=>{try{sessionStorage.setItem('so',JSON.stringify(st))}catch(e){}};
+const url=b64=>{const s=atob(b64),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:'image/webp'}))};
+const pool=()=>sets.filter(s=>!st.eog||s.e);
+const sit=k=>SITS.find(s=>s[0]===k);
+
+function img(s,k,alt){const i=new Image();i.className='pic';i.alt=alt;i.style.aspectRatio=s.r[k];i.dataset.id=s.id;i.dataset.k=k;paint(i);return i}
+function paint(i){const id=i.dataset.id,k=+i.dataset.k,big=i.dataset.big&&full[id]&&full[id][k],u=big||(k===0&&thumb[id]);if(u&&i.src!==u){i.src=u;i.classList.add('on')}}
+const repaint=()=>document.querySelectorAll('img.pic').forEach(paint);
+function cards(box,list){box.replaceChildren(...list.map(s=>{const a=document.createElement('a');a.className='card';a.href='#set-'+s.id;const t=document.createElement('span');t.textContent=s.n;a.append(t,img(s,0,''));return a}))}
+
+function eogButtons(){document.querySelectorAll('.eog').forEach(b=>b.setAttribute('aria-pressed',st.eog))}
+function drawHome(){
+  const p=pool(),t=norm(st.q);
+  $('q').value=st.q;$('clear').hidden=!st.q;eogButtons();
+  $('sits').hidden=!!t;$('found').hidden=!t;
+  if(t){const w=t.split(' '),r=p.filter(s=>w.every(x=>s.h.includes(' '+x)));
+    r.sort((a,b)=>w.every(x=>(' '+norm(b.n)).includes(' '+x))-w.every(x=>(' '+norm(a.n)).includes(' '+x)));
+    ctx=r.map(s=>s.id);$('foundCount').textContent=r.length?r.length+'セット':'見つかりません。別の言葉で試すか、検索を消して場面から探してください。';cards($('foundGrid'),r);return}
+  $('sits').innerHTML=SITS.map(([k,n,d])=>{const c=p.filter(s=>s.s===k).length;return st.eog&&!c?'':`<li><button type="button" data-k="${k}" ${c?'':'disabled'}><svg aria-hidden="true" viewBox="0 0 68 58" fill="none" stroke="#241A38" stroke-width="1.5">${COURT}${d}</svg><span>${n}</span><b>${c}</b></button></li>`}).join('');
+}
+function chips(box,items,cur,pick){const at=box.scrollLeft;box.replaceChildren(...items.map(([l,c])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l+' '+c;b.setAttribute('aria-pressed',l===cur);b.onclick=()=>{pick(l===cur?'All':l);keep();drawList(view);scrollTo(0,0);const n=[...box.children].find(x=>x.textContent.startsWith(l+' '));n&&n.focus({preventScroll:true})};return b}));box.scrollLeft=at}
+function drawList(k){
+  const all=pool().filter(s=>s.s===k),half=k==='half-court';
+  let f=half?st.form[k]||'All':'All';if(f!=='All'&&!all.some(s=>s.f===f))f=st.form[k]='All';
+  const inF=all.filter(s=>f==='All'||s.f===f);
+  let a=st.act[k]||'All';if(a!=='All'&&!inF.some(s=>s.a.includes(a)))a=st.act[k]='All';
+  const r=inF.filter(s=>a==='All'||s.a.includes(a));
+  $('listName').textContent=sit(k)[1]+(st.eog?' EOG':'');$('listCount').textContent=r.length+'セット';
+  $('formBox').hidden=!half;
+  if(half)chips($('forms'),[['All',all.length],...FORMS.map(x=>[x,all.filter(s=>s.f===x).length]).filter(x=>x[1])],f,v=>st.form[k]=v);
+  const A=ACTS.map(x=>[x,inF.filter(s=>s.a.includes(x)).length]).filter(x=>x[1]);
+  $('actBox').hidden=!A.length;chips($('acts'),[['All',inF.length],...A],a,v=>st.act[k]=v);
+  ctx=r.map(s=>s.id);cards($('listGrid'),r);
+}
+function drawSet(id){
+  const s=byId[id];
+  if(!ctx.includes(id))ctx=pool().filter(x=>x.s===s.s).map(x=>x.id);
+  if(!ctx.includes(id))ctx=sets.filter(x=>x.s===s.s).map(x=>x.id);
+  $('setName').textContent=s.n;const n=s.r.length,box=$('frames');
+  box.style.setProperty('--c',n===1?1:n===3?3:2);box.className=n===1?'one':'';
+  box.replaceChildren(...s.r.map((_,k)=>{const f=document.createElement('figure');if(n>1){const c=document.createElement('figcaption');c.textContent=(k+1)+'/'+n;f.append(c)}const i=img(s,k,s.n+' '+(k+1)+'コマ目');i.dataset.big=1;paint(i);f.append(i);return f}));
+  const at=ctx.indexOf(id);$('prev').disabled=at<=0;$('next').disabled=at>=ctx.length-1;
+  $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+  sit(s.s)[4].forEach(load);
+}
+let from='home';
+function step(d){const id=+view.slice(4),n=ctx[ctx.indexOf(id)+d];if(n!=null&&view.startsWith('set-')){history.replaceState(null,'','#set-'+n);route()}}
+function route(){
+  let h=location.hash.slice(1);const m=/^set-(\d+)$/.exec(h);
+  if(!(m&&byId[m[1]])&&!sit(h))h='home';
+  if(view!==h&&!view.startsWith('set-'))scroll[view]=lastY;
+  const wasSet=view.startsWith('set-');
+  if(h.startsWith('set-')&&!wasSet)from=view;
+  view=h;
+  $('home').hidden=h!=='home';$('list').hidden=!sit(h);$('set').hidden=!h.startsWith('set-');
+  if(h==='home')drawHome();else if(sit(h))drawList(h);else drawSet(+m[1]);
+  document.title=h==='home'?'Set Offense':(m?byId[m[1]].n:sit(h)[1])+' | Set Offense';
+  scrollTo(0,h.startsWith('set-')||(!wasSet&&h!=='home')?0:scroll[h]||0);lastY=scrollY;
+}
+let lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
+
+const NAMES=['sets','thumbs','half-court-1','half-court-2','bob','sob','transition','zone'];
+const db=()=>new Promise((y,n)=>{const q=indexedDB.open('set-offense',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)});
+async function get(f){const d=await db();try{return await new Promise((y,n)=>{const q=d.transaction('d').objectStore('d').get(f);q.onsuccess=()=>q.result?y(q.result):n('empty');q.onerror=()=>n(q.error)})}finally{d.close()}}
+async function save(o){const d=await db();try{await new Promise((y,n)=>{const t=d.transaction('d','readwrite');for(const k of NAMES)t.objectStore('d').put(o[k],k);t.oncomplete=y;t.onerror=t.onabort=()=>n(t.error)})}finally{d.close()}}
+function setup(){$('home').hidden=true;$('setup').hidden=false}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const m=$('setupMsg');m.textContent='保存しています…';
+  let o;try{o=JSON.parse(await f.text())}catch(x){}
+  if(!o||o.app!=='set-offense'||!NAMES.every(k=>Array.isArray(o[k])&&o[k].length)){m.textContent='このファイルは使えません。「set-offense-data.json」を選んでください。';e.target.value='';return}
+  try{await save(o)}catch(x){m.textContent='保存できませんでした。端末の空き容量を確認して、もう一度選んでください。';e.target.value='';return}
+  try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(x){}
+  location.reload()};
+function load(f){return want[f]??=get(f).then(d=>{d.forEach(x=>full[x.id]=x.i.map(url));repaint();$('msg').hidden=true}).catch(()=>{want[f]=null;if(view.startsWith('set-'))fail('図を読み込めませんでした。アプリを閉じて、開き直してください。')})}
+function fail(t){$('msg').textContent=t;$('msg').hidden=false}
+
+$('q').oninput=e=>{st.q=e.target.value;keep();drawHome()};
+$('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('clear').onclick=()=>{st.q='';keep();drawHome();$('q').focus()};
+$('sits').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.k};
+document.querySelectorAll('.eog').forEach(b=>b.onclick=()=>{st.eog=!st.eog;keep();drawHome()});
+$('listBack').onclick=()=>{location.hash='home'};
+$('setBack').onclick=()=>{const id=+view.slice(4);location.hash=from.startsWith('set-')||(from==='home'&&!st.q)?byId[id].s:from};
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(!view.startsWith('set-')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key==='Escape')$('setBack').click()});
+
+(async()=>{
+  try{sets=await get('sets')}catch(e){if(e==='empty')setup();else fail('保存したデータを開けませんでした。アプリを閉じて、開き直してください。');return}
+  for(const s of sets){byId[s.id]=s;const en=norm([s.n,s.f,...s.a,s.w?'wnba':'',s.e?'eog eoq 終盤':'',s.b?'blob':''].join(' '));s.h=' '+en+' '+norm([sit(s.s)[1],sit(s.s)[3],...en.split(' ').map(w=>KANA[w]||'')].join(' '))+' '+norm(s.n).replace(/ /g,'')+' '+s.f.replace(/\W/g,'').toLowerCase()}
+  route();
+  try{(await get('thumbs')).forEach(x=>thumb[x.id]=url(x.i));repaint()}catch(e){fail('図を読み込めませんでした。アプリを閉じて、開き直してください。')}
+  for(const s of SITS)for(const f of s[4])await load(f);
+  if(!('serviceWorker' in navigator))return;
+  await navigator.serviceWorker.ready;$('ready').textContent='この端末に保存済み。ネットなしで使えます。';
+})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
